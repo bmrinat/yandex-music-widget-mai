@@ -1,16 +1,19 @@
 // Размеры режимов, прилипание к краям экрана и анимация границ окна.
 const { screen } = require('electron');
 
-// Размеры, которые пользователь может менять, и их пределы.
+// Размеры, которые пользователь может менять, и их пределы. Верхний предел больше стороны квадрата
+// только страхует от битых сохранённых настроек: на экране размер всё равно ограничен рабочей областью,
+// поэтому большой режим можно растянуть на всю высоту даже 4K-монитора.
+const MAX_LAYOUT_SIDE = 10000;
 const DIMS = {
-  artWidth: { def: 320, min: 260, max: 560 }, // сторона квадратной обложки
-  panelHeight: { def: 380, min: 200, max: 760 }, // высота раскрытой панели (очередь / текст)
-  barWidth: { def: 480, min: 460, max: 900 }, // при наведении выезжают ещё три кнопки; название сжимается, но не пропадает
+  artWidth: { def: 320, min: 260, max: MAX_LAYOUT_SIDE }, // сторона квадратной обложки
+  panelHeight: { def: 380, min: 200, max: MAX_LAYOUT_SIDE }, // высота раскрытой панели (очередь / текст)
+  barWidth: { def: 480, min: 460, max: 900 }, // если включены кнопки при наведении, выезжают ещё три; название сжимается, но не пропадает
 };
 const BAR_HEIGHT = 84; // 10 + обложка 64 + 10; таймлайн рисуется поверх нижнего отступа
 // Экран состояния («не запущена», «ничего не играет»…) всегда одного размера, независимо от режима.
 const STATUS_SIZE = { width: 320, height: 168 };
-const EDGE_GAP = 12; // отступ от края экрана у прилипшего окна
+const EDGE_GAP = 0; // прилипшее окно стоит вплотную к краю экрана, без зазора
 const MAGNET = 28; // на каком расстоянии окно притягивается к краю
 
 const clamp = (value, key) => Math.round(Math.min(DIMS[key].max, Math.max(DIMS[key].min, value)));
@@ -26,11 +29,12 @@ function normalizeDims(dims = {}) {
 function sizeFor(mode, panel, dims, view = 'player', area = null) {
   if (view === 'status') return { ...STATUS_SIZE };
   if (mode === 'bar') return { width: dims.barWidth, height: BAR_HEIGHT };
-  const maxHeight = area ? area.height - 2 * EDGE_GAP : Infinity;
-  let art = Math.min(dims.artWidth, Math.max(DIMS.artWidth.min, maxHeight));
+  const maxWidth = area ? Math.max(1, area.width - 2 * EDGE_GAP) : Infinity;
+  const maxHeight = area ? Math.max(1, area.height - 2 * EDGE_GAP) : Infinity;
+  let art = Math.min(dims.artWidth, Math.max(DIMS.artWidth.min, Math.min(maxWidth, maxHeight)));
   if (!panel) return { width: art, height: art };
   const panelHeight = Math.max(DIMS.panelHeight.min, Math.min(dims.panelHeight, maxHeight - art));
-  art = Math.max(DIMS.artWidth.min, Math.min(art, maxHeight - panelHeight));
+  art = Math.max(DIMS.artWidth.min, Math.min(art, maxWidth, maxHeight - panelHeight));
   return { width: art, height: art + panelHeight };
 }
 
@@ -56,23 +60,23 @@ function resizeFromEdge(current, proposed, edge, mode, panel, dims) {
   const next = { ...dims };
   const horizontal = /left|right/.test(edge);
   const vertical = /top|bottom/.test(edge);
+  const area = workAreaFor(current);
+  const maxWidth = Math.max(1, area.width - 2 * EDGE_GAP);
+  const maxHeight = Math.max(1, area.height - 2 * EDGE_GAP);
   if (mode === 'bar') {
-    next.barWidth = clamp(proposed.width, 'barWidth');
+    next.barWidth = clamp(Math.min(proposed.width, maxWidth), 'barWidth');
   } else if (panel) {
-    if (horizontal) next.artWidth = clamp(proposed.width, 'artWidth');
+    if (horizontal) next.artWidth = clamp(Math.min(proposed.width, maxWidth, maxHeight - DIMS.panelHeight.min), 'artWidth');
     if (vertical) next.panelHeight = clamp(proposed.height - next.artWidth, 'panelHeight');
+    // Окно с панелью не больше рабочей области: если обложку растянули шире, панель ужимается.
+    // Так полоса панели может занять всю высоту экрана, включая 4K-монитор.
+    next.artWidth = Math.max(DIMS.artWidth.min, Math.min(next.artWidth, maxWidth, maxHeight - DIMS.panelHeight.min));
+    next.panelHeight = Math.max(DIMS.panelHeight.min, Math.min(next.panelHeight, maxHeight - next.artWidth));
   } else {
     const side = horizontal && vertical ? Math.max(proposed.width, proposed.height) : horizontal ? proposed.width : proposed.height;
-    next.artWidth = clamp(side, 'artWidth');
+    next.artWidth = clamp(Math.min(side, maxWidth, maxHeight), 'artWidth');
   }
-  // Окно не должно становиться выше рабочей области экрана.
-  const area = workAreaFor(current);
-  const maxHeight = area.height - 2 * EDGE_GAP;
-  if (mode === 'art') {
-    next.artWidth = Math.min(next.artWidth, maxHeight);
-    if (panel) next.panelHeight = Math.max(DIMS.panelHeight.min, Math.min(next.panelHeight, maxHeight - next.artWidth));
-  }
-  const size = sizeFor(mode, panel, next);
+  const size = sizeFor(mode, panel, next, 'player', area);
   const stuckRight = current.x + current.width >= area.x + area.width - EDGE_GAP - 2;
   const fromRight = /left/.test(edge) || (!horizontal && stuckRight);
   const x = fromRight ? current.x + current.width - size.width : current.x;
@@ -126,7 +130,7 @@ function resizeAnchored(current, size) {
   const nearRight = current.x + current.width >= area.x + area.width - EDGE_GAP - 2;
   let x = nearRight ? current.x + current.width - size.width : current.x;
   let y = nearBottom ? current.y + current.height - size.height : current.y;
-  if (y + size.height > area.y + area.height) y = area.y + area.height - size.height - EDGE_GAP;
+  if (y + size.height > area.y + area.height) y = area.y + area.height - size.height;
   return clampToArea({ x, y, ...size });
 }
 

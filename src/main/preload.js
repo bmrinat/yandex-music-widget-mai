@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('widget', {
   onPinned: on('ui:pinned'),
   onGlow: on('ui:glow'),
   onVideoCovers: on('ui:video-covers'),
+  onBarHoverControls: on('ui:bar-hover-controls'),
   onShown: on('ui:shown'),
   onCommand: on('ui:command'),
   onLyricsOnline: on('ui:lyrics-online'),

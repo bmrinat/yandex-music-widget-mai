@@ -500,10 +500,11 @@ function setTaskbar(enabled) {
 
 function applyLayout(mode, panel) {
   popup.hide();
+  settings.panel = settingsStore.nextPanel(settings.mode, settings.panel, mode, panel);
   settings.mode = mode;
-  settings.panel = mode === 'art' ? panel : null;
   resizeToView();
-  send('ui:layout', { mode: settings.mode, panel: settings.panel });
+  // В полосе панели не видно, но settings.panel помнит состояние большого режима.
+  send('ui:layout', { mode: settings.mode, panel: settings.mode === 'art' ? settings.panel : null });
 }
 
 // Окно принимает размер текущего вида.
@@ -568,6 +569,14 @@ function setVideoCovers(enabled) {
   rebuildTrayMenu();
 }
 
+function setBarHoverControls(enabled) {
+  settings.barHoverControls = enabled;
+  settingsStore.save(settings);
+  if (!enabled) popup.hide(); // выключили при открытом слайдере над кнопкой полосы
+  send('ui:bar-hover-controls', enabled);
+  rebuildTrayMenu();
+}
+
 function setLyricsOnline(enabled) {
   settings.lyricsOnline = enabled;
   settingsStore.save(settings);
@@ -598,6 +607,7 @@ function rebuildTrayMenu() {
     { label: 'Показывать на панели задач', type: 'checkbox', checked: settings.taskbar, click: (i) => setTaskbar(i.checked) },
     { label: 'Свечение под музыку', type: 'checkbox', checked: settings.glow, click: (i) => setGlow(i.checked) },
     { label: 'Видеообложки', type: 'checkbox', checked: settings.videoCovers, click: (i) => setVideoCovers(i.checked) },
+    { label: 'Выдвигать кнопки в компактном режиме', type: 'checkbox', checked: settings.barHoverControls, click: (i) => setBarHoverControls(i.checked) },
     { label: 'Искать текст в LRCLIB', type: 'checkbox', checked: settings.lyricsOnline, click: (i) => setLyricsOnline(i.checked) },
     { label: 'Статус в Discord', type: 'checkbox', visible: discord.configured(), checked: settings.discord, click: (i) => setDiscord(i.checked) },
     { label: 'Уведомлять о новом треке, когда виджет скрыт', type: 'checkbox', checked: settings.trackToasts, click: (i) => setTrackToasts(i.checked) },
@@ -832,7 +842,7 @@ function openTrackMenu(track) {
 // --- IPC ---
 function registerIpc() {
   ipcMain.handle('init', () => ({
-    settings: { mode: settings.mode, panel: settings.panel, pinned: settings.pinned, glow: settings.glow, glowLevel: settings.glowLevel, videoCovers: settings.videoCovers },
+    settings: { mode: settings.mode, panel: settings.mode === 'art' ? settings.panel : null, pinned: settings.pinned, glow: settings.glow, glowLevel: settings.glowLevel, videoCovers: settings.videoCovers, barHoverControls: settings.barHoverControls },
     status,
     state: lastState,
     shown: isShown(),

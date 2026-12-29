@@ -14,7 +14,7 @@ const DEFAULTS = {
   y: null,
   places: {}, // набор мониторов (geometry.displayKey) → границы окна, которые выбрал пользователь
   mode: 'art', // art — квадратная обложка, bar — горизонтальная полоса
-  panel: null, // null | 'queue' | 'lyrics' — раскрытая панель под обложкой
+  panel: null, // null | 'queue' | 'lyrics' — раскрытая панель под обложкой; состояние большого режима, живёт и в полосе
   pinned: true,
   taskbar: false, // кнопка виджета на панели задач (включается в меню трея)
   lyricsOnline: true, // искать текст в LRCLIB, если в Яндекс Музыке его нет
@@ -22,6 +22,7 @@ const DEFAULTS = {
   glow: true, // свечение цветами обложки, пульсирующее под бит
   glowLevel: 0.67, // яркость ореола 0..1; 0.67 — исходная яркость, 1 — в полтора раза ярче
   videoCovers: true, // видеообложки треков вместо картинки в большом режиме
+  barHoverControls: false, // выдвигать громкость, свечение и закрепление в компактной полосе при наведении
   trackToasts: false, // уведомление Windows о новом треке, пока виджет скрыт
   hotkeys: HOTKEY_DEFAULTS, // действие → сочетание в формате Electron или null
   // запуск вместе с Яндекс Музыкой: виджет ждёт её в фоне с входа в Windows и показывается, когда она
@@ -40,7 +41,7 @@ function sanitize(raw) {
   if (!['art', 'bar'].includes(s.mode)) s.mode = DEFAULTS.mode;
   if (![null, 'queue', 'lyrics'].includes(s.panel)) s.panel = null;
   if (!Number.isFinite(s.x) || !Number.isFinite(s.y)) { s.x = null; s.y = null; }
-  for (const key of ['pinned', 'taskbar', 'lyricsOnline', 'discord', 'glow', 'videoCovers', 'trackToasts', 'linked', 'hidden', 'asleep']) s[key] = typeof s[key] === 'boolean' ? s[key] : DEFAULTS[key];
+  for (const key of ['pinned', 'taskbar', 'lyricsOnline', 'discord', 'glow', 'videoCovers', 'barHoverControls', 'trackToasts', 'linked', 'hidden', 'asleep']) s[key] = typeof s[key] === 'boolean' ? s[key] : DEFAULTS[key];
   s.glowLevel = Number.isFinite(s.glowLevel) ? Math.min(1, Math.max(0, s.glowLevel)) : DEFAULTS.glowLevel;
   if (!s.dims || typeof s.dims !== 'object') s.dims = {};
   s.places = Object.fromEntries(Object.entries(isObject(s.places) ? s.places : {}).filter(([, b]) => isBounds(b)).slice(-PLACES_LIMIT));
@@ -54,6 +55,15 @@ function sanitize(raw) {
 
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const isBounds = (b) => isObject(b) && ['x', 'y', 'width', 'height'].every((k) => Number.isFinite(b[k]));
+
+// Панель под обложкой — состояние большого режима. В компактной полосе её не видно, но она
+// запоминается, чтобы при разворачивании вернуться к тому же виду. null при разворачивании
+// из полосы означает «как было», а не «закрыть панель».
+function nextPanel(prevMode, prevPanel, mode, panel) {
+  if (mode !== 'art') return prevPanel;
+  if (panel != null) return panel;
+  return prevMode === 'art' ? null : prevPanel;
+}
 
 // Запоминает место виджета для набора мониторов; самые давние наборы забываются.
 function rememberPlace(settings, key, bounds) {
@@ -96,4 +106,4 @@ function save(settings) {
   saveTimer = setTimeout(write, 300);
 }
 
-module.exports = { load, save, flush: write, sanitize, rememberPlace };
+module.exports = { load, save, flush: write, sanitize, rememberPlace, nextPanel };

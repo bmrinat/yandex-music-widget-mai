@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 require('./electron-stub');
-const { sanitize, rememberPlace } = require('../src/main/settings');
+const { sanitize, rememberPlace, nextPanel } = require('../src/main/settings');
 const { brief } = require('../src/main/log');
 
 test('повреждённые настройки заменяются значениями по умолчанию', () => {
@@ -15,10 +15,25 @@ test('повреждённые настройки заменяются знач�
   assert.equal(s.hotkeys.toggle, null, 'снятое пользователем сочетание не возвращается');
 });
 
+test('кнопки в компактном режиме по умолчанию не выезжают, настройка включается и выключается', () => {
+  assert.equal(sanitize(null).barHoverControls, false);
+  assert.equal(sanitize({ barHoverControls: true }).barHoverControls, true);
+  assert.equal(sanitize({ barHoverControls: 'да' }).barHoverControls, false);
+});
+
 test('настройки прежней версии: место сохраняется, сочетание по умолчанию есть', () => {
   const s = sanitize({ x: 10, y: 20, mode: 'bar' });
   assert.deepEqual([s.x, s.y, s.mode], [10, 20, 'bar']);
   assert.equal(s.hotkeys.toggle, 'Control+Alt+M');
+});
+
+test('большой режим помнит панель при сворачивании в полосу и разворачивании', () => {
+  assert.equal(nextPanel('art', 'queue', 'bar', null), 'queue', 'в полосе панель не теряется');
+  assert.equal(nextPanel('bar', 'queue', 'art', null), 'queue', 'разворачивание возвращает очередь');
+  assert.equal(nextPanel('bar', 'lyrics', 'art', null), 'lyrics', 'и текст тоже');
+  assert.equal(nextPanel('art', 'queue', 'art', null), null, 'закрытая в большом режиме панель остаётся закрытой');
+  assert.equal(nextPanel('art', null, 'art', 'queue'), 'queue');
+  assert.equal(nextPanel('bar', null, 'art', null), null, 'если панель не открывали, разворачивание не открывает её само');
 });
 
 test('место помнится для десяти последних наборов мониторов', () => {

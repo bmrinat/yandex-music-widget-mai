@@ -28,9 +28,31 @@ test('на просторном экране размеры не урезают�
 
 test('виджет у правого нижнего угла растёт влево и вверх', () => {
   electron.workArea = FULL_HD;
-  const home = { x: 1588, y: 700, width: 320, height: 320 };
-  assert.deepEqual(geo.resizeAnchored(home, { width: 480, height: 84 }), { x: 1428, y: 936, width: 480, height: 84 });
-  assert.deepEqual(geo.resizeAnchored(home, { width: 320, height: 700 }), { x: 1588, y: 320, width: 320, height: 700 });
+  const home = { x: 1600, y: 712, width: 320, height: 320 };
+  assert.deepEqual(geo.resizeAnchored(home, { width: 480, height: 84 }), { x: 1440, y: 948, width: 480, height: 84 });
+  assert.deepEqual(geo.resizeAnchored(home, { width: 320, height: 700 }), { x: 1600, y: 332, width: 320, height: 700 });
+});
+
+test('виджет примагничивается к краям экрана вплотную, без зазора', () => {
+  electron.workArea = { x: 100, y: 50, width: 1920, height: 1032 };
+  const size = { width: 480, height: 84 };
+  assert.deepEqual(geo.magnetize({ x: 105, y: 55, ...size }).stuck, { left: true, right: false, top: true, bottom: false });
+  assert.deepEqual(geo.magnetize({ x: 105, y: 55, ...size }), { x: 100, y: 50, stuck: { left: true, right: false, top: true, bottom: false } });
+  assert.deepEqual(geo.magnetize({ x: 1535, y: 1005, ...size }), { x: 1540, y: 998, stuck: { left: false, right: true, top: false, bottom: true } });
+  assert.deepEqual(geo.defaultPosition(size), { x: 1540, y: 998 });
+});
+
+test('большой режим растягивается на всю высоту 4K-экрана', () => {
+  electron.workArea = { x: 0, y: 0, width: 3840, height: 2160 };
+  const dims = geo.normalizeDims({ artWidth: 320, panelHeight: 380, barWidth: 480 });
+  assert.deepEqual(geo.sizeFor('art', null, { ...dims, artWidth: 2160 }, 'player', electron.workArea), { width: 2160, height: 2160 });
+  assert.deepEqual(geo.sizeFor('art', 'queue', { ...dims, panelHeight: 2000 }, 'player', electron.workArea), { width: 320, height: 2160 });
+  const resized = geo.resizeFromEdge({ x: 0, y: 0, width: 320, height: 700 }, { width: 320, height: 2160 }, 'bottom', 'art', 'queue', dims);
+  assert.deepEqual(resized.bounds, { x: 0, y: 0, width: 320, height: 2160 });
+  assert.equal(resized.dims.panelHeight, 1840);
+  const widened = geo.resizeFromEdge({ x: 0, y: 0, width: 320, height: 700 }, { width: 1000, height: 700 }, 'right', 'art', 'queue', dims);
+  assert.equal(widened.dims.artWidth, 1000);
+  assert.ok(widened.bounds.width <= 3840 && widened.bounds.height <= 2160);
 });
 
 test('размеры для жеста берутся с окна, а не из настроек', () => {

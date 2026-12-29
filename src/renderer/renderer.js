@@ -4,7 +4,7 @@ const lyricsEl = document.getElementById('lyrics');
 const viewBar = document.querySelector('.view-bar');
 const barTimeline = document.querySelector('.bar-timeline');
 
-const ui = { mode: 'art', panel: null, pinned: true, glow: true, glowLevel: 0.67, videoCovers: true, status: 'connecting' };
+const ui = { mode: 'art', panel: null, pinned: true, glow: true, glowLevel: 0.67, videoCovers: true, barHoverControls: false, status: 'connecting' };
 let state = null;
 let base = { position: 0, at: performance.now(), playing: false };
 let seeking = null; // { slider, value } пока пользователь тянет таймлайн
@@ -309,11 +309,6 @@ $$('[data-slider]').forEach((slider) => {
   slider.addEventListener('lostpointercapture', cancelSeek);
 });
 
-// Высота выезжающей части обложки — на неё в покое сдвинут нижний блок (см. .art-bottom в styles.css)
-const artBottom = document.querySelector('.art-bottom');
-const artMore = document.querySelector('.art-more');
-new ResizeObserver(() => artBottom.style.setProperty('--more-h', `${artMore.offsetHeight}px`)).observe(artMore);
-
 // ---------- вертикальные слайдеры над кнопками: яркость ореола и громкость ----------
 // Сам слайдер — отдельное окно (main/popup.js): в полосе высотой 84 px ему не хватает места.
 // Здесь живут значения; окну слайдера отправляем каждое изменение, а оттуда приходят сдвиги ползунка.
@@ -521,6 +516,7 @@ function renderControls() {
 function renderLayout() {
   app.dataset.mode = ui.mode;
   app.dataset.panel = ui.panel || '';
+  app.classList.toggle('show-bar-extra', ui.barHoverControls);
   $$('[data-action="pin"]').forEach((b) => {
     b.classList.toggle('is-active', ui.pinned);
     setIcon(b, ui.pinned ? 'pin_filled_xxs' : 'pin_xxs');
@@ -1048,6 +1044,7 @@ async function loadSprite() {
   window.widget.onStatus((status) => { ui.status = status; renderStatus(); });
   window.widget.onLayout(({ mode, panel }) => { ui.mode = mode; ui.panel = panel; renderLayout(); syncVideo(); });
   window.widget.onVideoCovers((enabled) => { ui.videoCovers = enabled; syncVideo(); });
+  window.widget.onBarHoverControls((enabled) => { ui.barHoverControls = enabled; renderLayout(); });
   window.widget.onCommand((name) => { if (state?.ready && state.track) actions[name === 'play' ? 'toggle' : name]?.(); });
   window.widget.onLyricsOnline(() => { if (!lyrics.data?.synced) reloadLyrics(); });
   window.widget.onPinned((pinned) => { ui.pinned = pinned; renderLayout(); });

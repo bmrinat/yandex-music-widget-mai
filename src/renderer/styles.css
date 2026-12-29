@@ -201,26 +201,10 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
 .art-video.is-ready { opacity: 1; }
 .art:hover .art-video, #app.is-popping .art-video { transform: scale(1.04); filter: brightness(.9); }
 
-/* Без наведения видны название, исполнитель, лайк и линия прогресса у нижнего края.
-   При наведении появляется верхняя панель, а снизу выезжают таймлайн и кнопки.
-   Появление — длиннее и с мягким замедлением в конце, скрытие — короче. */
-.view-art {
-  --hover-in: 480ms;
-  --hover-out: 320ms;
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
-  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
-}
-
-.art-progress {
-  position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 3px;
-  background: var(--ym-slider-color-primary-progress);
-  transition: opacity var(--hover-out) var(--ease-in-out);
-  z-index: 1;
-}
-.art-progress i { display: block; height: 100%; width: 0; background: var(--ym-slider-color-primary-enabled); }
-.art:hover .art-progress, #app.is-dragging .art-progress, #app.is-popping .art-progress { opacity: 0; transition-duration: 200ms; }
+/* В большом режиме управление всегда на виду, как при наведении: верхняя панель, название,
+   таймлайн и кнопки не прячутся и не выезжают. Тонкая линия прогресса у края не нужна —
+   вместо неё всегда виден таймлайн. */
+.art-progress { display: none; }
 
 .art-overlay {
   position: absolute;
@@ -232,25 +216,16 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
      сердечка и текста от низа получается как по бокам. Под кнопками управления — ещё 6 px (.art-more). */
   padding: var(--ym-spacer-size-xs) var(--ym-spacer-size-l) var(--ym-spacer-size-xs);
 }
-/* два слоя затемнения: короткий снизу (покой) и полный (наведение); градиенты не анимируются, анимируем непрозрачность слоёв */
-.art-overlay::before, .art-overlay::after {
+/* постоянное затемнение, как при наведении: сверху под верхней панелью, снизу под текстом и кнопками */
+.art-overlay::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: opacity var(--hover-out) var(--ease-in-out);
-}
-.art-overlay::before {
-  background: linear-gradient(0deg, var(--player-bg) 0%, color-mix(in srgb, var(--player-bg) 70%, transparent) 18%, transparent 38%);
-}
-.art-overlay::after {
   background:
     linear-gradient(180deg, var(--ym-shadow-xl) 0%, transparent 22%),
     linear-gradient(0deg, var(--player-bg) 0%, color-mix(in srgb, var(--player-bg) 88%, transparent) 30%, transparent 62%);
-  opacity: 0;
 }
-.art:hover .art-overlay::before, #app.is-dragging .art-overlay::before, #app.is-popping .art-overlay::before { opacity: 0; transition: opacity var(--hover-in) var(--ease-out); }
-.art:hover .art-overlay::after, #app.is-dragging .art-overlay::after, #app.is-popping .art-overlay::after { opacity: 1; transition: opacity var(--hover-in) var(--ease-out); }
 .art-overlay > * { position: relative; z-index: 1; }
 
 .art-top {
@@ -258,42 +233,13 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
   align-items: center;
   gap: 2px;
   margin: 0 calc(-1 * var(--ym-spacer-size-xs));
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: opacity var(--hover-out) var(--ease-in-out), transform var(--hover-out) var(--ease-in-out);
-}
-.art:hover .art-top, #app.is-dragging .art-top, #app.is-popping .art-top {
-  opacity: 1;
-  transform: none;
-  transition: opacity var(--hover-in) var(--ease-out) 60ms, transform var(--hover-in) var(--ease-out) 60ms;
 }
 
 .meta-row { display: flex; align-items: center; gap: var(--ym-spacer-size-xs); margin-right: -10px; }
 .meta-row .meta { flex: 1; }
 
-/* Выезжающая часть ничем не обрезается: в покое весь нижний блок (название + таймлайн + кнопки)
-   сдвинут вниз на высоту таймлайна и кнопок (--more-h считает renderer.js), так что они
-   оказываются за краем окна. При наведении блок поднимается, а таймлайн и кнопки проявляются «лесенкой». */
-.art-bottom {
-  transform: translateY(var(--more-h, 0px));
-  transition: transform var(--hover-out) var(--ease-in-out);
-  will-change: transform;
-}
-.art:hover .art-bottom, #app.is-dragging .art-bottom, #app.is-popping .art-bottom {
-  transform: none;
-  transition: transform var(--hover-in) var(--ease-out);
-}
+/* Нижний блок (название + таймлайн + кнопки) всегда на месте, без сдвига за край окна. */
 .art-more { padding-bottom: 6px; }
-.art-more > * {
-  opacity: 0;
-  transition: opacity 160ms ease;
-}
-.art:hover .art-more > *, #app.is-dragging .art-more > *, #app.is-popping .art-more > * {
-  opacity: 1;
-  transition: opacity 360ms ease var(--stagger, 60ms);
-}
-.art-more > .times { --stagger: 100ms; }
-.art-more > .controls { --stagger: 140ms; }
 .art-more .timeline { margin-top: var(--ym-spacer-size-xxxs); }
 .art-more .timeline-thumb { box-shadow: none; }
 .view-art .controls { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px; }
@@ -547,7 +493,9 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
 /* настройки (громкость, свечение, закрепление) отделены от кнопок воспроизведения */
 .view-bar .controls [data-pop="volume"] { margin-left: 12px; }
 /* Громкость, свечение и закрепление выезжают справа при наведении на полосу, раздвигая строку:
-   в покое у названия трека больше места. Ширина — промежуток 12 + три кнопки по 36. */
+   в покое у названия трека больше места. Ширина — промежуток 12 + три кнопки по 36.
+   По умолчанию выдвижение выключено (класс show-bar-extra появляется только после включения
+   в меню трея), чтобы кнопки и название не дёргались при каждом наведении на полосу. */
 .bar-extra {
   display: flex;
   align-items: center;
@@ -557,7 +505,7 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
   pointer-events: none;
   transition: width var(--hover-out, 320ms) cubic-bezier(.65, 0, .35, 1), opacity 200ms ease;
 }
-.view-bar:hover .bar-extra, #app.is-popping .bar-extra {
+#app.show-bar-extra .view-bar:hover .bar-extra, #app.show-bar-extra.is-popping .bar-extra {
   width: 120px;
   opacity: 1;
   pointer-events: auto;
