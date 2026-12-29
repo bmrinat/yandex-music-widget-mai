@@ -243,6 +243,9 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
 .art-more .timeline { margin-top: var(--ym-spacer-size-xxxs); }
 .art-more .timeline-thumb { box-shadow: none; }
 .view-art .controls { display: flex; align-items: center; justify-content: space-between; margin: 0 -10px; }
+/* семь кнопок в большом режиме: на минимальной ширине они равномерно ужимаются, а не вылезают за край */
+.view-art .controls .btn { flex: 1 1 0; min-width: 0; max-width: 44px; }
+.view-art .controls .btn-play { max-width: 40px; }
 
 /* панель очереди / текста */
 .panel {
@@ -252,8 +255,6 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
   flex-direction: column;
   border-top: .0625rem solid var(--ym-outline-color-primary-disabled);
 }
-.panel-head { display: flex; align-items: center; min-height: 46px; padding: var(--ym-spacer-size-xs) var(--ym-spacer-size-xs) var(--ym-spacer-size-xxxs) var(--ym-spacer-size-m); }
-.tabs { display: flex; gap: var(--ym-spacer-size-xxxs); }
 .tab {
   height: 32px;
   padding: 0 var(--ym-spacer-size-m);
@@ -270,10 +271,7 @@ svg.i20 { width: var(--ym-icon-size-xxs); height: var(--ym-icon-size-xxs); }
   color: var(--ym-controls-color-secondary-on_default-enabled);
   background: var(--ym-controls-color-secondary-default-enabled);
 }
-.queue-tools { display: flex; }
-.queue-tools .btn-m { width: 36px; height: 36px; }
-#app[data-panel="lyrics"] .queue-tools { display: none; }
-.lyrics-tools { display: none; align-items: center; }
+.lyrics-tools { display: none; align-items: center; position: absolute; top: var(--ym-spacer-size-xs); right: var(--ym-spacer-size-xs); z-index: 3; }
 #app[data-panel="lyrics"].can-shift-lyrics .lyrics-tools { display: flex; }
 .lyrics-tools .tab { min-width: 32px; padding: 0 var(--ym-spacer-size-xs); font-variant-numeric: tabular-nums; }
 

@@ -133,9 +133,9 @@ const actions = {
   'to-bar': () => window.widget.setLayout('bar', null),
   'to-art': () => window.widget.setLayout('art', null),
   'panel-queue': () => window.widget.setLayout('art', ui.panel === 'queue' ? null : 'queue'),
-  'panel-lyrics': () => window.widget.setLayout('art', ui.panel === 'lyrics' ? null : 'lyrics'),
-  'tab-queue': () => window.widget.setLayout('art', 'queue'),
-  'tab-lyrics': () => window.widget.setLayout('art', 'lyrics'),
+  // Кнопка «Текст» включает и выключает текст внутри открытой панели, но саму панель не сворачивает:
+  // без текста в ней остаётся очередь.
+  'panel-lyrics': () => window.widget.setLayout('art', ui.panel === 'lyrics' ? 'queue' : 'lyrics'),
   'lyrics-earlier': () => shiftLyrics(-LYRICS_SHIFT_SEC),
   'lyrics-later': () => shiftLyrics(LYRICS_SHIFT_SEC),
   'lyrics-shift-reset': () => shiftLyrics(0),
@@ -528,8 +528,6 @@ function renderLayout() {
     setIcon(b, ui.glow ? 'lamp_filled_xxs' : 'lamp_xxs');
     b.title = ui.glow ? 'Выключить свечение' : 'Включить свечение под музыку';
   });
-  document.querySelector('[data-action="tab-queue"]').classList.toggle('is-active', ui.panel === 'queue');
-  document.querySelector('[data-action="tab-lyrics"]').classList.toggle('is-active', ui.panel === 'lyrics');
   if (state) renderControls();
   if (ui.panel === 'lyrics') loadLyrics();
   if (ui.panel === 'queue') {

@@ -67,9 +67,11 @@
 
             <div class="controls">
               <button class="btn btn-m" data-action="panel-lyrics" title="Текст"><svg><use href="#syncLyrics_xs"/></svg></button>
+              <button class="btn btn-m" data-action="shuffle" title="Перемешать"><svg><use href="#shuffle_xs"/></svg></button>
               <button class="btn btn-sonata" data-action="prev" title="Предыдущий"><svg class="i20"><use href="#previous_xxs"/></svg></button>
               <button class="btn btn-play" data-action="toggle" title="Пауза / играть"><svg><use href="#play_filled_l"/></svg></button>
               <button class="btn btn-sonata" data-action="next" title="Следующий"><svg class="i20"><use href="#next_xxs"/></svg></button>
+              <button class="btn btn-m" data-action="repeat" title="Повтор"><svg><use href="#repeat_xs"/></svg></button>
               <button class="btn btn-m" data-action="panel-queue" title="Очередь"><svg><use href="#playQueue_xs"/></svg></button>
             </div>
             </div>
@@ -78,26 +80,15 @@
       </div>
 
       <div class="panel">
-        <div class="panel-head" data-drag>
-          <div class="tabs">
-            <button class="tab" data-action="tab-queue">Далее</button>
-            <button class="tab" data-action="tab-lyrics">Текст</button>
-          </div>
-          <div class="grow"></div>
+        <div class="panel-body">
+          <ol class="queue" id="queue"></ol>
+          <div class="lyrics" id="lyrics"></div>
           <!-- сдвиг синхронного текста из LRCLIB (shiftLyrics в renderer.js) -->
           <div class="lyrics-tools">
             <button class="tab" data-action="lyrics-earlier" title="Показывать текст раньше" aria-label="Показывать текст раньше">−</button>
             <button class="tab" data-action="lyrics-shift-reset" id="lyrics-shift" title="Сдвиг текста. Щелчок убирает его"></button>
             <button class="tab" data-action="lyrics-later" title="Показывать текст позже" aria-label="Показывать текст позже">+</button>
           </div>
-          <div class="queue-tools">
-            <button class="btn btn-m" data-action="shuffle" title="Перемешать"><svg><use href="#shuffle_xs"/></svg></button>
-            <button class="btn btn-m" data-action="repeat" title="Повтор"><svg><use href="#repeat_xs"/></svg></button>
-          </div>
-        </div>
-        <div class="panel-body">
-          <ol class="queue" id="queue"></ol>
-          <div class="lyrics" id="lyrics"></div>
         </div>
       </div>
     </div>
