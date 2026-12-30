@@ -3,12 +3,11 @@
 Виджет плеера для Яндекс Музыки на Windows 11. Небольшое окно поверх остальных: обложка, управление, очередь и текст песни — без переключения в приложение. Оформление повторяет саму Яндекс Музыку: шрифты, цвета, иконки и компоненты берутся из установленного приложения.
 
 <p align="center">
-  <img src="docs/art.png" width="260" alt="Обложка">
-  <img src="docs/art-hover.png" width="260" alt="Обложка с управлением">
+  <img src="docs/art-hover-1.1.2.png" width="260" alt="Большой режим">
 </p>
 <p align="center">
-  <img src="docs/queue.png" width="260" alt="Очередь">
-  <img src="docs/lyrics.png" width="260" alt="Текст песни">
+  <img src="docs/queue-1.1.2.png" width="260" alt="Очередь">
+  <img src="docs/lyrics-1.1.2.png" width="260" alt="Текст песни">
 </p>
 <p align="center">
   <img src="docs/bar.png" width="480" alt="Компактный режим">
